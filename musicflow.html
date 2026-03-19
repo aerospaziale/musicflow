@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicFlow - 免费听歌</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Liquid Glass Effect */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.6); }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 0.5; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            animation: ripple 0.6s ease-out;
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: rise 10s infinite;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        /* Search Input */
+        .search-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 12px 24px;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+        }
+
+        /* Mood Pills */
+        .mood-pill {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .mood-pill:hover, .mood-pill.active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Playing Animation */
+        .playing-indicator {
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+            height: 20px;
+        }
+
+        .bar {
+            width: 4px;
+            background: white;
+            border-radius: 2px;
+            animation: sound 0.5s ease-in-out infinite alternate;
+        }
+
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+
+        @keyframes sound {
+            0% { height: 4px; }
+            100% { height: 20px; }
+        }
+
+        /* Lyrics */
+        .lyrics-container {
+            height: 200px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+        }
+
+        .lyric-line {
+            padding: 8px 0;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .lyric-line.active {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            transform: scale(1.05);
+        }
+
+        /* Playlist */
+        .playlist-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .playlist-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 3px solid white;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .glass {
+                border-radius: 16px;
+                padding: 1.5rem !important;
+            }
+            
+            .grid-cols-2.md\:grid-cols-4.lg\:grid-cols-5 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Background floating orbs -->
+    <div class="fixed inset-0 overflow-hidden -z-10">
+        <div class="absolute top-20 left-20 w-96 h-96 bg-white/10 rounded-full blur-3xl float-animation"></div>
+        <div class="absolute bottom-20 right-20 w-96 h-96 bg-pink-300/20 rounded-full blur-3xl float-animation" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 w-96 h-96 bg-blue-300/20 rounded-full blur-3xl float-animation" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Particles container -->
+    <div id="particles" class="particles"></div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8 max-w-7xl relative z-10">
+        <!-- Header -->
+        <header class="glass p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-music text-3xl text-white/80"></i>
+                <h1 class="text-3xl font-bold tracking-tight">MusicFlow</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-sm text-white/70">
+                    <i class="fas fa-calendar-day mr-2"></i>
+                    <span id="current-date"></span>
+                </div>
+                <div class="text-sm text-white/70">
+                    <i class="fas fa-clock mr-2"></i>
+                    <span id="current-time"></span>
+                </div>
+                <button id="save-playlist-btn" class="px-4 py-2 glass-card text-sm hover:bg-white/20 transition">
+                    <i class="fas fa-save mr-2"></i>保存歌单
+                </button>
+                <button id="load-playlist-btn" class="px-4 py-2 glass-card text-sm hover:bg-white/20 transition">
+                    <i class="fas fa-folder-open mr-2"></i>加载歌单
+                </button>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="glass p-8 mb-8">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+                <i class="fas fa-search text-white/70"></i>
+                搜索音乐
+            </h2>
+            <div class="flex gap-4 items-center">
+                <div class="flex-1 relative">
+                    <input type="text" id="search-input" class="search-input text-lg" placeholder="搜索歌曲、歌手、专辑...">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                        <select id="search-source" class="bg-white/10 border border-white/20 rounded-full px-3 py-1 text-sm focus:outline-none">
+                            <option value="both">混合</option>
+                            <option value="iTunes">iTunes</option>
+                            <option value="Jamendo">Jamendo</option>
+                            <option value="MusicBrainz">MusicBrainz</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="search-btn" class="px-8 py-3 bg-white/20 hover:bg-white/30 border border-white/20 rounded-full transition-all duration-300 font-medium">
+                    <i class="fas fa-search mr-2"></i>搜索
+                </button>
+            </div>
+            <p class="text-xs text-white/50 mt-3">
+                <i class="fas fa-info-circle mr-1"></i>
+                MusicBrainz: 最全的元数据，自动匹配可播放源 | iTunes: 30秒预览 | Jamendo: 完整歌曲（需配置API Key）
+            </p>
+        </section>
+
+        <!-- Now Playing -->
+        <section id="now-playing" class="glass p-6 mb-8 hidden">
+            <div class="flex items-center gap-6">
+                <div class="w-20 h-20 rounded-2xl overflow-hidden shadow-lg flex-shrink-0 relative">
+                    <img id="np-cover" src="" alt="Cover" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 id="np-title" class="text-xl font-semibold truncate"></h3>
+                    <p id="np-artist" class="text-white/70 truncate"></p>
+                    <p id="np-album" class="text-sm text-white/50 truncate mt-1"></p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="prev-btn" class="w-12 h-12 rounded-full glass-card flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button id="play-pause-btn" class="w-14 h-14 rounded-full glass-card flex items-center justify-center hover:scale-110 transition-transform pulse-glow">
+                        <i class="fas fa-play text-xl"></i>
+                    </button>
+                    <button id="next-btn" class="w-12 h-12 rounded-full glass-card flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Progress -->
+            <div class="mt-4">
+                <input type="range" id="progress-bar" min="0" max="100" value="0" class="w-full">
+                <div class="flex justify-between text-xs text-white/60 mt-1">
+                    <span id="current-time">0:00</span>
+                    <span id="total-time">0:00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two Columns: Daily Rec + Mood -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Daily Recommendations -->
+            <div class="lg:col-span-2">
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <i class="fas fa-sun text-yellow-300 text-2xl"></i>
+                        <h2 class="text-2xl font-semibold">每日推荐</h2>
+                        <span class="text-sm text-white/70 ml-2" id="daily-date"></span>
+                    </div>
+                    <div id="daily-recommendations" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <!-- Dynamic content -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Mood Selector -->
+            <div>
+                <section>
+                    <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+                        <i class="fas fa-heart text-pink-300 text-2xl"></i>
+                        心情歌单
+                    </h2>
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <div class="mood-pill active" data-mood="happy">
+                            <i class="fas fa-smile text-yellow-300 mr-1"></i>开心
+                        </div>
+                        <div class="mood-pill" data-mood="sad">
+                            <i class="fas fa-sad-tear text-blue-300 mr-1"></i>悲伤
+                        </div>
+                        <div class="mood-pill" data-mood="relaxed">
+                            <i class="fas fa-spa text-green-300 mr-1"></i>放松
+                        </div>
+                        <div class="mood-pill" data-mood="focused">
+                            <i class="fas fa-brain text-purple-300 mr-1"></i>专注
+                        </div>
+                        <div class="mood-pill" data-mood="energetic">
+                            <i class="fas fa-bolt text-orange-300 mr-1"></i>活力
+                        </div>
+                        <div class="mood-pill" data-mood="romantic">
+                            <i class="fas fa-heart text-red-300 mr-1"></i>浪漫
+                        </div>
+                    </div>
+                    <div id="mood-playlist" class="space-y-2 max-h-96 overflow-y-auto pr-2">
+                        <!-- Mood songs list -->
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <section id="search-results" class="mb-8 hidden">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+                <i class="fas fa-list text-white/70"></i>
+                搜索结果
+                <span id="result-count" class="text-sm text-white/60 ml-2"></span>
+            </h2>
+            <div id="search-results-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <!-- Results -->
+            </div>
+        </section>
+
+        <!-- Lyrics Panel -->
+        <section id="lyrics-section" class="glass p-6 mb-8 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold">
+                    <i class="fas fa-align-left mr-2"></i>歌词
+                </h2>
+                <button id="close-lyrics" class="text-white/70 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="lyrics-container" class="lyrics-container text-center">
+                <p class="text-white/60">暂无歌词</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Audio Player -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ======================
+        // Music Database (扩展)
+        // ======================
+        const musicDatabase = [
+            // Happy
+            { id: 1, title: "Happy", artist: "Pharrell Williams", album: "G I R L", duration: 228, cover: "https://picsum.photos/seed/happy/300/300", mood: "happy", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", lyrics: "[00:00.00]Music...\n[00:05.00]Clap along if you feel like happiness is the truth\n[00:10.00]Clap along if you feel like happiness is the truth" },
+            { id: 2, title: "Can't Stop the Feeling!", artist: "Justin Timberlake", album: "Trolls", duration: 236, cover: "https://picsum.photos/seed/feeling/300/300", mood: "happy", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", lyrics: "[00:00.00]I got this feelin' inside my bones\n[00:05.00]It goes electric, wavy when I turn it on" },
+            { id: 3, title: "Walking on Sunshine", artist: "Katrina & The Waves", album: "Walking on Sunshine", duration: 239, cover: "https://picsum.photos/seed/sunshine/300/300", mood: "happy", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", lyrics: "[00:00.00]And don't it feel good?\n[00:05.00]And don't it feel good?" },
+            
+            // Sad
+            { id: 4, title: "Someone Like You", artist: "Adele", album: "21", duration: 285, cover: "https://picsum.photos/seed/someone/300/300", mood: "sad", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", lyrics: "[00:00.00]I heard that you're settled down\n[00:05.00]That you found a girl and you're married now" },
+            { id: 5, title: "Fix You", artist: "Coldplay", album: "X&Y", duration: 263, cover: "https://picsum.photos/seed/fixyou/300/300", mood: "sad", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", lyrics: "[00:00.00]When you try your best but you don't succeed\n[00:05.00]When you get what you want but not what you need" },
+            { id: 6, title: "Say Something", artist: "A Great Big World", album: "Is There Anybody Out There?", duration: 211, cover: "https://picsum.photos/seed/saysomething/300/300", mood: "sad", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", lyrics: "[00:00.00]Say something, I'm giving up on you\n[00:05.00]I'll be the one if you want me to" },
+            
+            // Relaxed
+            { id: 7, title: "Weightless", artist: "Marconi Union", album: "Weightless", duration: 480, cover: "https://picsum.photos/seed/weightless/300/300", mood: "relaxed", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", lyrics: "[00:00.00][Instrumental]\n[00:10.00]Relax and let the music carry you away" },
+            { id: 8, title: "Clair de Lune", artist: "Claude Debussy", album: "Suite Bergamasque", duration: 300, cover: "https://picsum.photos/seed/clairdelune/300/300", mood: "relaxed", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", lyrics: "[00:00.00][Piano]\n[00:15.00]Clair de lune, clair de lune" },
+            { id: 9, title: "River Flows in You", artist: "Yiruma", album: "First Love", duration: 198, cover: "https://picsum.photos/seed/riverflows/300/300", mood: "relaxed", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", lyrics: "[00:00.00][Piano]\n[00:10.00]Flowing like a river" },
+            
+            // Focused
+            { id: 10, title: "Experience", artist: "Ludovico Einaudi", album: "In a Time Lapse", duration: 420, cover: "https://picsum.photos/seed/experience/300/300", mood: "focused", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", lyrics: "[00:00.00][Piano]\n[00:10.00]Time flows like a river" },
+            { id: 11, title: "Nuvole Bianche", artist: "Ludovico Einaudi", album: "I Giorni", duration: 320, cover: "https://picsum.photos/seed/nuvole/300/300", mood: "focused", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3", lyrics: "[00:00.00][Piano]\n[00:12.00]White clouds floating" },
+            { id: 12, title: "Comptine d'un autre été", artist: "Yann Tiersen", album: "Amélie", duration: 156, cover: "https://picsum.photos/seed/comptine/300/300", mood: "focused", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3", lyrics: "[00:00.00][Piano]\n[00:05.00]Comptine d'un autre été" },
+            
+            // Energetic
+            { id: 13, title: "Eye of the Tiger", artist: "Survivor", album: "Eye of the Tiger", duration: 245, cover: "https://picsum.photos/seed/tiger/300/300", mood: "energetic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3", lyrics: "[00:00.00]It's the eye of the tiger\n[00:05.00]It's the thrill of the fight" },
+            { id: 14, title: "Stronger", artist: "Kanye West", album: "Graduation", duration: 311, cover: "https://picsum.photos/seed/stronger/300/300", mood: "energetic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3", lyrics: "[00:00.00]N-n-n-n-n-n-n-n-n-n-n-n-n-n-n\n[00:05.00]What doesn't kill me makes me stronger" },
+            { id: 15, title: "Lose Yourself", artist: "Eminem", album: "8 Mile", duration: 263, cover: "https://picsum.photos/seed/lose/300/300", mood: "energetic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3", lyrics: "[00:00.00]Look, if you had one shot\n[00:05.00]Or one opportunity" },
+            
+            // Romantic
+            { id: 16, title: "Perfect", artist: "Ed Sheeran", album: "Divide", duration: 263, cover: "https://picsum.photos/seed/perfect/300/300", mood: "romantic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3", lyrics: "[00:00.00]I found a love for me\n[00:05.00]Darling just dive right in" },
+            { id: 17, title: "All of Me", artist: "John Legend", album: "Love in the Future", duration: 269, cover: "https://picsum.photos/seed/allofme/300/300", mood: "romantic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", lyrics: "[00:00.00]What would I do without your smart mouth?\n[00:05.00]Drawing me in, and you kicking me out" },
+            { id: 18, title: "A Thousand Years", artist: "Christina Perri", album: "Lovestrong", duration: 257, cover: "https://picsum.photos/seed/thousand/300/300", mood: "romantic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", lyrics: "[00:00.00]Heart beats fast\n[00:05.00]Colors and promises" }
+        ];
+
+        // ======================
+        // State
+        // ======================
+        let currentPlaylist = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let currentMood = 'happy';
+        let savedPlaylists = JSON.parse(localStorage.getItem('musicflow-playlists') || '{}');
+
+        // ======================
+        // DOM Elements
+        // ======================
+        const audioPlayer = document.getElementById('audio-player');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const nowPlayingSection = document.getElementById('now-playing');
+        const npTitle = document.getElementById('np-title');
+        const npArtist = document.getElementById('np-artist');
+        const npAlbum = document.getElementById('np-album');
+        const npCover = document.getElementById('np-cover');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalTimeEl = document.getElementById('total-time');
+        const dailyRecommendations = document.getElementById('daily-recommendations');
+        const moodPlaylist = document.getElementById('mood-playlist');
+        const searchResultsSection = document.getElementById('search-results');
+        const searchResultsGrid = document.getElementById('search-results-grid');
+        const resultCount = document.getElementById('result-count');
+        const lyricsSection = document.getElementById('lyrics-section');
+        const lyricsContainer = document.getElementById('lyrics-container');
+        const closeLyricsBtn = document.getElementById('close-lyrics');
+        const savePlaylistBtn = document.getElementById('save-playlist-btn');
+        const loadPlaylistBtn = document.getElementById('load-playlist-btn');
+        const toast = document.getElementById('toast');
+
+        // ======================
+        // Particles
+        // ======================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.width = Math.random() * 10 + 5 + 'px';
+                p.style.height = p.style.width;
+                p.style.animationDuration = Math.random() * 10 + 10 + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
+            }
+        }
+
+        // ======================
+        // Utility
+        // ======================
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) return '早上好';
+            if (hour < 18) return '下午好';
+            return '晚上好';
+        }
+
+        // ======================
+        // Lyrics Sync
+        // ======================
+        function parseLyrics(lyricText) {
+            const lines = lyricText.split('\n');
+            const parsed = [];
+            for (let line of lines) {
+                const match = line.match(/\[(\d{2}):(\d{2})\.(\d{2})\](.*)/);
+                if (match) {
+                    const min = parseInt(match[1]);
+                    const sec = parseInt(match[2]);
+                    const ms = parseInt(match[3]);
+                    const time = min * 60 + sec + ms / 100;
+                    parsed.push({ time, text: match[4].trim() });
+                }
+            }
+            return parsed;
+        }
+
+        function highlightCurrentLyric() {
+            const currentTime = audioPlayer.currentTime;
+            // Get current song from playlist
+            const song = currentPlaylist[currentIndex];
+            if (!song || !song.lyrics) {
+                // Clear lyrics if no song or no lyrics
+                if (lyricsSection.classList.contains('hidden') === false && !song?.lyrics) {
+                    lyricsSection.classList.add('hidden');
+                }
+                return;
+            }
+
+            const lyrics = parseLyrics(song.lyrics);
+            const container = lyricsContainer;
+            container.innerHTML = '';
+
+            let activeIndex = -1;
+            for (let i = 0; i < lyrics.length; i++) {
+                const line = lyrics[i];
+                const nextLine = lyrics[i + 1];
+                if (currentTime >= line.time && (!nextLine || currentTime < nextLine.time)) {
+                    activeIndex = i;
+                }
+            }
+
+            // Render all lyrics with active highlight
+            lyrics.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'lyric-line' + (idx === activeIndex ? ' active' : '');
+                div.textContent = line.text || '♪';
+                container.appendChild(div);
+            });
+
+            // Auto scroll to active
+            if (activeIndex >= 0) {
+                const activeEl = container.children[activeIndex];
+                if (activeEl) {
+                    activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        // ======================
+        // UI Rendering
+        // ======================
+        function renderSongCard(song, container) {
+            const card = document.createElement('div');
+            card.className = 'glass-card p-4 cursor-pointer group';
+            card.innerHTML = `
+                <div class="relative mb-3 overflow-hidden rounded-xl">
+                    <img src="${song.cover}" alt="${song.title}" class="w-full aspect-square object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <button class="play-btn w-14 h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center hover:bg-white/30 transition-all" data-id="${song.id}">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <h4 class="font-semibold truncate text-sm mb-1">${song.title}</h4>
+                <p class="text-xs text-white/60 truncate">${song.artist}</p>
+                <div class="mt-2 flex items-center text-xs text-white/40">
+                    <span class="playing-indicator hidden" id="indicator-${song.id}">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </span>
+                    <span>${formatTime(song.duration)}</span>
+                </div>
+            `;
+            container.appendChild(card);
+        }
+
+        function getSeasonalSongs() {
+            const month = new Date().getMonth() + 1;
+            if (month >= 3 && month <= 5) return musicDatabase.filter(s => s.mood === 'happy' || s.mood === 'energetic');
+            if (month >= 6 && month <= 8) return musicDatabase.filter(s => s.mood === 'relaxed' || s.mood === 'happy');
+            if (month >= 9 && month <= 11) return musicDatabase.filter(s => s.mood === 'focused' || s.mood === 'relaxed');
+            return musicDatabase.filter(s => s.mood === 'romantic' || s.mood === 'relaxed');
+        }
+
+        function renderDailyRecommendations() {
+            const songs = getSeasonalSongs().slice(0, 8);
+            dailyRecommendations.innerHTML = '';
+            songs.forEach(song => renderSongCard(song, dailyRecommendations));
+            document.getElementById('daily-date').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+        }
+
+        function renderMoodPlaylist(mood) {
+            currentMood = mood;
+            const songs = musicDatabase.filter(s => s.mood === mood);
+            moodPlaylist.innerHTML = '';
+            songs.forEach(song => {
+                const item = document.createElement('div');
+                item.className = 'playlist-item';
+                item.dataset.id = song.id;
+                item.innerHTML = `
+                    <img src="${song.cover}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-semibold truncate text-sm">${song.title}</h4>
+                        <p class="text-xs text-white/60 truncate">${song.artist}</p>
+                    </div>
+                    <span class="text-xs text-white/40">${formatTime(song.duration)}</span>
+                `;
+                item.addEventListener('click', () => playSongById(song.id));
+                moodPlaylist.appendChild(item);
+            });
+            currentPlaylist = songs;
+        }
+
+        function renderSearchResults(query, results = null) {
+            if (!results) {
+                results = musicDatabase.filter(s => 
+                    s.title.toLowerCase().includes(query.toLowerCase()) ||
+                    s.artist.toLowerCase().includes(query.toLowerCase()) ||
+                    s.album.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+            searchResultsGrid.innerHTML = '';
+            results.forEach(song => renderSongCard(song, searchResultsGrid));
+            resultCount.textContent = `(${results.length} 首歌曲)`;
+            searchResultsSection.classList.remove('hidden');
+        }
+
+        function hideSearchResults() {
+            searchResultsSection.classList.add('hidden');
+            searchInput.value = '';
+        }
+
+        // ======================
+        // Player
+        // ======================
+        function loadSong(song) {
+            audioPlayer.src = song.url;
+            npTitle.textContent = song.title;
+            npArtist.textContent = song.artist;
+            npAlbum.textContent = song.album;
+            npCover.src = song.cover;
+            nowPlayingSection.classList.remove('hidden');
+
+            // Highlight in mood playlist
+            document.querySelectorAll('.playlist-item').forEach(item => {
+                item.classList.toggle('active', parseInt(item.dataset.id) === song.id);
+            });
+
+            // Show lyrics if available
+            if (song.lyrics) {
+                lyricsSection.classList.remove('hidden');
+                highlightCurrentLyric();
+            } else {
+                lyricsSection.classList.add('hidden');
+            }
+
+            currentIndex = currentPlaylist.findIndex(s => s.id === song.id);
+            if (currentIndex === -1) {
+                currentPlaylist = [song];
+                currentIndex = 0;
+            }
+        }
+
+        function playSong() {
+            audioPlayer.play().then(() => {
+                isPlaying = true;
+                playPauseBtn.innerHTML = '<i class="fas fa-pause text-xl"></i>';
+                const indicator = document.getElementById(`indicator-${currentPlaylist[currentIndex]?.id}`);
+                if (indicator) indicator.classList.remove('hidden');
+            }).catch(e => {
+                console.error('Play error:', e);
+                showToast('播放失败，请检查网络');
+            });
+        }
+
+        function pauseSong() {
+            audioPlayer.pause();
+            isPlaying = false;
+            playPauseBtn.innerHTML = '<i class="fas fa-play text-xl"></i>';
+        }
+
+        function togglePlayPause() {
+            if (isPlaying) pauseSong();
+            else playSong();
+        }
+
+        function playNext() {
+            if (currentPlaylist.length === 0) return;
+            currentIndex = (currentIndex + 1) % currentPlaylist.length;
+            loadSong(currentPlaylist[currentIndex]);
+            if (isPlaying) playSong();
+        }
+
+        function playPrev() {
+            if (currentPlaylist.length === 0) return;
+            currentIndex = (currentIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+            loadSong(currentPlaylist[currentIndex]);
+            if (isPlaying) playSong();
+        }
+
+        async function playSongById(id) {
+            // First try current playlist (which may contain API results)
+            let song = currentPlaylist.find(s => s.id === id);
+            
+            // If not in current playlist, try local database
+            if (!song) {
+                song = musicDatabase.find(s => s.id === id);
+                if (song) {
+                    // Switch playlist to this song's mood
+                    currentPlaylist = musicDatabase.filter(s => s.mood === song.mood);
+                }
+            }
+            
+            if (song) {
+                // Fetch lyrics if not present and not from iTunes (which doesn't have lyrics)
+                if (!song.lyrics && song.source !== 'iTunes') {
+                    try {
+                        const lyrics = await fetchLyrics(song.artist, song.title);
+                        if (lyrics) {
+                            song.lyrics = lyrics;
+                        }
+                    } catch (e) {
+                        console.log('Lyrics fetch failed');
+                    }
+                }
+                
+                loadSong(song);
+                playSong();
+                nowPlayingSection.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showToast('歌曲未找到');
+            }
+        }
+
+        // ======================
+        // Playlist Persistence
+        // ======================
+        function savePlaylist() {
+            const name = prompt('输入歌单名称:', `My Playlist ${Object.keys(savedPlaylists).length + 1}`);
+            if (name) {
+                savedPlaylists[name] = currentPlaylist.map(s => s.id);
+                localStorage.setItem('musicflow-playlists', JSON.stringify(savedPlaylists));
+                showToast(`歌单 "${name}" 已保存！`);
+            }
+        }
+
+        function loadPlaylist() {
+            const names = Object.keys(savedPlaylists);
+            if (names.length === 0) {
+                showToast('没有保存的歌单');
+                return;
+            }
+            const name = prompt(`选择歌单:\n${names.join('\n')}\n\n输入名称:`);
+            if (name && savedPlaylists[name]) {
+                const ids = savedPlaylists[name];
+                currentPlaylist = ids.map(id => musicDatabase.find(s => s.id === id)).filter(Boolean);
+                if (currentPlaylist.length > 0) {
+                    loadSong(currentPlaylist[0]);
+                    playSong();
+                    showToast(`已加载歌单 "${name}" (${currentPlaylist.length} 首)`);
+                }
+            }
+        }
+
+        // ======================
+        // API Integration
+        // ======================
+        const JAMENDO_API_KEY = 'YOUR_JAMENDO_API_KEY'; // 免费注册: https://dev.jamendo.com/
+        
+        async function fetchFromITunes(query, limit = 20) {
+            try {
+                const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=${limit}&country=CN`);
+                const data = await response.json();
+                return data.results.map(track => ({
+                    id: 'itunes-' + track.trackId,
+                    title: track.trackName,
+                    artist: track.artistName,
+                    album: track.collectionName,
+                    duration: track.trackTimeMillis / 1000,
+                    cover: track.artworkUrl100.replace('100x100', '400x400'),
+                    url: track.previewUrl,
+                    mood: 'happy', // Default - you can enhance based on genre
+                    lyrics: null, // iTunes doesn't provide lyrics
+                    source: 'iTunes'
+                }));
+            } catch (error) {
+                console.error('iTunes API error:', error);
+                return [];
+            }
+        }
+
+        async function fetchFromJamendo(query, limit = 20) {
+            try {
+                // Jamendo requires API key for most endpoints
+                // Free tier: 10,000 requests/month
+                const response = await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${JAMENDO_API_KEY}&format=json&limit=${limit}&search=${encodeURIComponent(query)}&include=musicinfo`);
+                const data = await response.json();
+                return data.results.map(track => ({
+                    id: 'jamendo-' + track.id,
+                    title: track.name,
+                    artist: track.artist_name,
+                    album: track.album_name,
+                    duration: track.duration,
+                    cover: track.image || `https://picsum.photos/seed/jamendo-${track.id}/300/300`,
+                    url: track.audio,
+                    mood: 'happy', // Can be enhanced using track.tags
+                    lyrics: null, // Jamendo doesn't provide lyrics in free tier
+                    source: 'Jamendo'
+                }));
+            } catch (error) {
+                console.error('Jamendo API error:', error);
+                return [];
+            }
+        }
+
+        async function fetchFromMusicBrainz(query, limit = 20) {
+            try {
+                // MusicBrainz API - free, no key required
+                // Search recordings
+                const response = await fetch(`https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(query)}&limit=${limit}&fmt=json&inc=artist-credits+isrcs+releases`);
+                const data = await response.json();
+                
+                if (!data.recordings || data.recordings.length === 0) return [];
+                
+                // For each recording, try to find a playable URL from iTunes or Jamendo
+                const results = [];
+                
+                for (const recording of data.recordings.slice(0, limit)) {
+                    const title = recording.title;
+                    const artist = recording.artist_credit?.[0]?.name || 'Unknown';
+                    const album = recording.releases?.[0]?.title || 'Unknown Album';
+                    const duration = recording.length ? recording.length / 1000 : 180; // ms to seconds
+                    
+                    // Get cover from release if available
+                    let cover = `https://picsum.photos/seed/mb-${recording.id}/300/300`;
+                    if (recording.releases?.[0]?.cover_art_archive?.artwork) {
+                        // Use MusicBrainz cover art if available
+                        cover = `https://coverartarchive.org/release/${recording.releases[0].id}/front-500`;
+                    }
+                    
+                    // Try to find a playable source (iTunes or Jamendo)
+                    // We'll use iTunes search to get preview URL for this specific track
+                    try {
+                        const itunesSearch = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(title + ' ' + artist)}&media=music&entity=song&limit=1&country=CN`);
+                        const itunesData = await itunesSearch.json();
+                        if (itunesData.results.length > 0) {
+                            const track = itunesData.results[0];
+                            results.push({
+                                id: 'mb-itunes-' + recording.id,
+                                title: title,
+                                artist: artist,
+                                album: album,
+                                duration: duration,
+                                cover: cover,
+                                url: track.previewUrl,
+                                mood: 'happy', // Could infer from genre tags
+                                lyrics: null,
+                                source: 'MusicBrainz + iTunes'
+                            });
+                            continue; // Found playable source, skip Jamendo
+                        }
+                    } catch (e) {
+                        console.log('iTunes lookup failed for:', title);
+                    }
+                    
+                    // If no iTunes, try Jamendo (if API key available)
+                    if (JAMENDO_API_KEY && JAMENDO_API_KEY !== 'YOUR_JAMENDO_API_KEY') {
+                        try {
+                            const jamendoSearch = await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${JAMENDO_API_KEY}&format=json&limit=1&search=${encodeURIComponent(title + ' ' + artist)}`);
+                            const jamendoData = await jamendoSearch.json();
+                            if (jamendoData.results.length > 0) {
+                                const track = jamendoData.results[0];
+                                results.push({
+                                    id: 'mb-jamendo-' + recording.id,
+                                    title: title,
+                                    artist: artist,
+                                    album: album,
+                                    duration: track.duration,
+                                    cover: track.image || cover,
+                                    url: track.audio,
+                                    mood: 'happy',
+                                    lyrics: null,
+                                    source: 'MusicBrainz + Jamendo'
+                                });
+                            }
+                        } catch (e) {
+                            console.log('Jamendo lookup failed for:', title);
+                        }
+                    }
+                    
+                    // If no playable source found, add without URL (metadata only)
+                    if (!results.find(r => r.title === title && r.artist === artist)) {
+                        results.push({
+                            id: 'mb-' + recording.id,
+                            title: title,
+                            artist: artist,
+                            album: album,
+                            duration: duration,
+                            cover: cover,
+                            url: null, // No playable source
+                            mood: 'happy',
+                            lyrics: null,
+                            source: 'MusicBrainz'
+                        });
+                    }
+                }
+                
+                return results;
+            } catch (error) {
+                console.error('MusicBrainz API error:', error);
+                return [];
+            }
+        }
+
+        async function searchMusic(query, source = 'both') {
+            showToast(`正在搜索 "${query}"...`);
+            let results = [];
+            
+            if (source === 'both' || source === 'iTunes') {
+                const itunesResults = await fetchFromITunes(query);
+                results = results.concat(itunesResults);
+            }
+            
+            if (source === 'both' || source === 'Jamendo') {
+                // Only use Jamendo if API key is set
+                if (JAMENDO_API_KEY && JAMENDO_API_KEY !== 'YOUR_JAMENDO_API_KEY') {
+                    const jamendoResults = await fetchFromJamendo(query);
+                    results = results.concat(jamendoResults);
+                } else {
+                    console.warn('Jamendo API key not configured. Set JAMENDO_API_KEY in the code.');
+                }
+            }
+            
+            if (source === 'both' || source === 'MusicBrainz') {
+                const mbResults = await fetchFromMusicBrainz(query);
+                results = results.concat(mbResults);
+            }
+            
+            // Remove duplicates (same title + artist)
+            const unique = [];
+            const seen = new Set();
+            for (const r of results) {
+                const key = `${r.title.toLowerCase()}-${r.artist.toLowerCase()}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    unique.push(r);
+                }
+            }
+            
+            return unique;
+        }
+
+        // ======================
+        // Lyrics API (Free)
+        // ======================
+        async function fetchLyrics(artist, title) {
+            try {
+                // Using lyrics.ovh (free, no API key needed)
+                const response = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(title)}`);
+                if (!response.ok) throw new Error('Lyrics not found');
+                const data = await response.json();
+                return data.lyrics;
+            } catch (error) {
+                console.log('Lyrics not available for:', title);
+                return null;
+            }
+        }
+
+        // ======================
+        // Event Listeners
+        // ======================
+        searchBtn.addEventListener('click', async () => {
+            const query = searchInput.value.trim();
+            if (query) {
+                const source = document.getElementById('search-source').value;
+                showToast(`正在通过 ${source} 搜索...`);
+                const results = await searchMusic(query, source);
+                if (results.length > 0) {
+                    // Update current playlist with API results
+                    currentPlaylist = results;
+                    renderSearchResults(query, results);
+                    searchResultsSection.classList.remove('hidden');
+                    showToast(`找到 ${results.length} 首歌曲`);
+                } else {
+                    showToast('未找到结果，请尝试其他关键词');
+                }
+            }
+        });
+
+        searchInput.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.trim();
+                if (query) {
+                    const source = document.getElementById('search-source').value;
+                    showToast(`正在通过 ${source} 搜索...`);
+                    const results = await searchMusic(query, source);
+                    if (results.length > 0) {
+                        currentPlaylist = results;
+                        renderSearchResults(query, results);
+                        searchResultsSection.classList.remove('hidden');
+                        showToast(`找到 ${results.length} 首歌曲`);
+                    } else {
+                        showToast('未找到结果');
+                    }
+                }
+            }
+        });
+
+        // Close search on click outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#search-input') && !e.target.closest('#search-results')) {
+                // hideSearchResults(); // Optional: keep visible
+            }
+        });
+
+        playPauseBtn.addEventListener('click', togglePlayPause);
+        nextBtn.addEventListener('click', playNext);
+        prevBtn.addEventListener('click', playPrev);
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100 || 0;
+            progressBar.value = progress;
+            currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+            totalTimeEl.textContent = formatTime(audioPlayer.duration);
+            highlightCurrentLyric();
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            if (currentPlaylist.length > 1) playNext();
+            else pauseSong();
+        });
+
+        progressBar.addEventListener('input', () => {
+            const time = (progressBar.value / 100) * audioPlayer.duration;
+            audioPlayer.currentTime = time;
+        });
+
+        // Mood pills
+        document.querySelectorAll('.mood-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.mood-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                const mood = pill.dataset.mood;
+                renderMoodPlaylist(mood);
+            });
+        });
+
+        // Play button delegation
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.play-btn')) {
+                const btn = e.target.closest('.play-btn');
+                const id = parseInt(btn.dataset.id);
+                playSongById(id);
+            }
+        });
+
+        closeLyricsBtn.addEventListener('click', () => {
+            lyricsSection.classList.add('hidden');
+        });
+
+        savePlaylistBtn.addEventListener('click', savePlaylist);
+        loadPlaylistBtn.addEventListener('click', loadPlaylist);
+
+        // Ripple effect on glass cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (e.target.closest('button')) return;
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // ======================
+        // Init
+        // ======================
+        function init() {
+            // Date/Time
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', { 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'short'
+            });
+            setInterval(() => {
+                document.getElementById('current-time').textContent = new Date().toLocaleTimeString('zh-CN', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }, 1000);
+
+            createParticles();
+            renderDailyRecommendations();
+            renderMoodPlaylist('happy');
+            currentPlaylist = musicDatabase.filter(s => s.mood === 'happy');
+            showToast(`欢迎回来，${getGreeting()}！`);
+        }
+
+        init();
+    </script>
+</body>
+</html>
